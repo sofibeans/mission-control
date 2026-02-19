@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --hb-blue: #004AB6;
+  --hb-yellow: #FBDC01;
+  --hb-red: #F7451F;
+  --hb-brown: #4F3017;
+  --hb-light-blue: #9DBCE2;
+  --card-bg: #161616;
+  --card-border: #2a2a2a;
+  --sidebar-bg: #111111;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-hb-blue: var(--hb-blue);
+  --color-hb-yellow: var(--hb-yellow);
+  --color-hb-red: var(--hb-red);
+  --color-hb-brown: var(--hb-brown);
+  --color-hb-light-blue: var(--hb-light-blue);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-sidebar-bg: var(--sidebar-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Kanban drag styles */
+.dragging { opacity: 0.5; }
+.drag-over { border-color: var(--hb-blue) !important; background: rgba(0, 74, 182, 0.1) !important; }
