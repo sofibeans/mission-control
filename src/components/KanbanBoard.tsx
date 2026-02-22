@@ -3,7 +3,7 @@ import { useState, useRef } from 'react';
 import { Plus, X, GripVertical } from 'lucide-react';
 
 export interface KanbanItem {
-  id: string;
+  _id: string;
   title: string;
   description?: string;
   assignee: string;
@@ -61,21 +61,21 @@ export default function KanbanBoard({ columns, items, statusField, onMove, onAdd
             <div className="flex-1 p-2 space-y-2 overflow-y-auto">
               {colItems.map(item => (
                 <div
-                  key={item.id}
+                  key={item._id}
                   draggable
-                  onDragStart={() => setDragId(item.id)}
+                  onDragStart={() => setDragId(item._id)}
                   onDragEnd={() => setDragId(null)}
-                  className={`group bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg p-3 cursor-grab active:cursor-grabbing hover:border-[#3a3a3a] transition-all ${dragId === item.id ? 'opacity-50' : ''}`}
+                  className={`group bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg p-3 cursor-grab active:cursor-grabbing hover:border-[#3a3a3a] transition-all ${dragId === item._id ? 'opacity-50' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 flex-1 min-w-0">
                       <GripVertical className="w-4 h-4 text-[#333] shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                       <div className="flex-1 min-w-0">
                         <button onClick={() => onEdit?.(item)} className="text-sm font-medium text-white hover:text-[#9DBCE2] transition-colors text-left truncate block w-full">{item.title}</button>
-                        {item.description && <p className="text-xs text-[#666] mt-1 line-clamp-2">{item.description}</p>}
+                        {item.description && <p className="text-xs text-[#666] mt-1 line-clamp-2">{item.description as string}</p>}
                       </div>
                     </div>
-                    {onDelete && <button onClick={() => onDelete(item.id)} className="text-[#333] hover:text-[#F7451F] opacity-0 group-hover:opacity-100 transition-all"><X className="w-3 h-3" /></button>}
+                    {onDelete && <button onClick={() => onDelete(item._id)} className="text-[#333] hover:text-[#F7451F] opacity-0 group-hover:opacity-100 transition-all"><X className="w-3 h-3" /></button>}
                   </div>
                   <div className="flex items-center justify-between mt-2.5">
                     <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${priorityColors[item.priority] || ''}`}>{item.priority}</span>

@@ -1,14 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { store, TeamMember } from '@/lib/store';
+import { useQuery } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
 import { Users, Bot, User, Activity, Zap } from 'lucide-react';
 
 export default function TeamPage() {
-  const [team, setTeam] = useState<TeamMember[]>([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => { setTeam(store.team.getAll()); setMounted(true); }, []);
-  if (!mounted) return null;
+  const team = useQuery(api.team.getAll) ?? [];
 
   return (
     <div>
@@ -19,8 +15,7 @@ export default function TeamPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {team.map(m => (
-          <div key={m.id} className="bg-[#161616] border border-[#2a2a2a] rounded-2xl overflow-hidden hover:border-[#3a3a3a] transition-all group">
-            {/* Banner */}
+          <div key={m._id} className="bg-[#161616] border border-[#2a2a2a] rounded-2xl overflow-hidden hover:border-[#3a3a3a] transition-all group">
             <div className="h-20 relative" style={{ background: `linear-gradient(135deg, ${m.accentColor}40, ${m.accentColor}10)` }}>
               <div className="absolute -bottom-8 left-6">
                 <div className="w-16 h-16 rounded-2xl border-4 border-[#161616] flex items-center justify-center text-3xl" style={{ background: `${m.accentColor}20` }}>
@@ -59,7 +54,6 @@ export default function TeamPage() {
           </div>
         ))}
 
-        {/* Placeholder card */}
         <div className="bg-[#161616] border border-dashed border-[#2a2a2a] rounded-2xl flex flex-col items-center justify-center py-12 text-center hover:border-[#3a3a3a] transition-all cursor-pointer">
           <div className="w-16 h-16 rounded-2xl bg-[#1a1a1a] flex items-center justify-center text-3xl mb-4">🤖</div>
           <h3 className="text-sm font-semibold text-[#666]">Future Sub-Agent</h3>

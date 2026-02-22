@@ -1,6 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { store, Task } from '@/lib/store';
+import { useState } from 'react';
+import { useQuery, useMutation } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
+import type { Id } from '../../../convex/_generated/dataModel';
 import KanbanBoard from '@/components/KanbanBoard';
 import Modal from '@/components/Modal';
 import { CheckSquare } from 'lucide-react';
@@ -12,28 +14,30 @@ const COLUMNS = [
   { key: 'done', label: 'Done', color: '#22c55e' },
 ];
 
-const CATEGORIES = ['content', 'research', 'technical', 'strategy', 'admin'];
+const CATEGORIES = ['content', 'research', 'technical', 'strategy', 'admin'] as const;
+type Status = 'todo' | 'in_progress' | 'review' | 'done';
+type Assignee = 'sofi' | 'bodden';
+type Priority = 'low' | 'medium' | 'high';
+type Category = typeof CATEGORIES[number];
 
 export default function Tasks() {
-  const [items, setItems] = useState<Task[]>([]);
+  const items = useQuery(api.tasks.getAll) ?? [];
+  const addTask = useMutation(api.tasks.add);
+  const updateTask = useMutation(api.tasks.update);
+  const deleteTask = useMutation(api.tasks.remove);
   const [modal, setModal] = useState(false);
-  const [form, setForm] = useState({ title: '', description: '', status: 'todo' as Task['status'], assignee: 'sofi' as Task['assignee'], priority: 'medium' as Task['priority'], category: 'content' as Task['category'], dueDate: '' });
+  const [form, setForm] = useState({ title: '', description: '', status: 'todo' as Status, assignee: 'sofi' as Assignee, priority: 'medium' as Priority, category: 'content' as Category, dueDate: '' });
   const [filter, setFilter] = useState({ assignee: '', category: '' });
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => { setItems(store.tasks.getAll()); setMounted(true); }, []);
-  if (!mounted) return null;
 
   let filtered = items;
   if (filter.assignee) filtered = filtered.filter(t => t.assignee === filter.assignee);
   if (filter.category) filtered = filtered.filter(t => t.category === filter.category);
 
-  const handleMove = (id: string, newStatus: string) => { setItems(store.tasks.update(id, { status: newStatus as Task['status'] })); };
-  const handleAdd = (status: string) => { setForm({ ...form, status: status as Task['status'] }); setModal(true); };
-  const handleDelete = (id: string) => { setItems(store.tasks.delete(id)); };
+  const handleMove = (id: string, newStatus: string) => { updateTask({ id: id as Id<"tasks">, status: newStatus as Status }); };
+  const handleAdd = (status: string) => { setForm({ ...form, status: status as Status }); setModal(true); };
+  const handleDelete = (id: string) => { deleteTask({ id: id as Id<"tasks"> }); };
   const handleSave = () => {
-    store.tasks.add({ ...form, dueDate: form.dueDate || undefined });
-    setItems(store.tasks.getAll());
+    addTask({ ...form, description: form.description || undefined, dueDate: form.dueDate || undefined });
     setModal(false);
     setForm({ title: '', description: '', status: 'todo', assignee: 'sofi', priority: 'medium', category: 'content', dueDate: '' });
   };
@@ -60,7 +64,7 @@ export default function Tasks() {
       <KanbanBoard
         columns={COLUMNS} items={filtered as unknown as import('@/components/KanbanBoard').KanbanItem[]} statusField="status" onMove={handleMove} onAdd={handleAdd} onDelete={handleDelete}
         renderExtra={(item) => {
-          const task = item as unknown as Task;
+          const task = item as unknown as { category: string; dueDate?: string };
           return (
             <div className="flex items-center gap-2 mt-2">
               <span className={`text-[10px] font-medium ${catColors[task.category] || ''}`}>{task.category}</span>
@@ -74,9 +78,9 @@ export default function Tasks() {
           <input placeholder="Title" value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#004AB6]" />
           <textarea placeholder="Description" value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#004AB6] h-24 resize-none" />
           <div className="grid grid-cols-2 gap-3">
-            <select value={form.assignee} onChange={e => setForm({...form, assignee: e.target.value as Task['assignee']})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm"><option value="sofi">🦊 Sofi</option><option value="bodden">👤 Bodden</option></select>
-            <select value={form.priority} onChange={e => setForm({...form, priority: e.target.value as Task['priority']})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
-            <select value={form.category} onChange={e => setForm({...form, category: e.target.value as Task['category']})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
+            <select value={form.assignee} onChange={e => setForm({...form, assignee: e.target.value as Assignee})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm"><option value="sofi">🦊 Sofi</option><option value="bodden">👤 Bodden</option></select>
+            <select value={form.priority} onChange={e => setForm({...form, priority: e.target.value as Priority})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+            <select value={form.category} onChange={e => setForm({...form, category: e.target.value as Category})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select>
             <input type="date" value={form.dueDate} onChange={e => setForm({...form, dueDate: e.target.value})} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-white text-sm" />
           </div>
           <button onClick={handleSave} disabled={!form.title} className="w-full py-2.5 bg-[#004AB6] hover:bg-[#004AB6]/80 disabled:opacity-30 text-white rounded-lg text-sm font-medium transition-colors">Add Task</button>
